@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+
+ok() {
+  echo "[+] $1"
+}
+
+case "$1" in
+  on)
+    echo "=== Enabling Class Power-Saving Mode ==="
+
+    gsettings set org.gnome.desktop.interface enable-animations false
+    ok "GNOME animations disabled"
+
+    gsettings set org.gnome.shell disable-user-extensions true
+    ok "GNOME user extensions disabled"
+
+    gsettings set org.gnome.settings-daemon.plugins.power idle-dim true
+    ok "Idle screen dimming enabled"
+
+    gsettings set org.gnome.desktop.session idle-delay 120
+    ok "Screen timeout set to 2 minutes"
+
+    gsettings set org.gnome.desktop.notifications show-banners false
+    ok "Notification pop-ups silenced (DND)"
+
+    systemctl --user stop tracker-miner-fs-3.service localsearch-3.service 2>/dev/null
+    ok "Background file indexing paused"
+
+    sudo tlp bat >/dev/null
+    ok "TLP forced into battery power-saving profile"
+
+    echo "=== Done! Remember to: ==="
+    echo "[!] Turn ON Airplane Mode (if internet not required)"
+    echo "[!] Lower screen brightness to 20-30%"
+    echo "[!] Turn off keyboard backlight"
+    ;;
+
+  off)
+    echo "=== Restoring Normal GNOME & Power Settings ==="
+
+    gsettings set org.gnome.desktop.interface enable-animations true
+    ok "GNOME animations restored"
+
+    gsettings set org.gnome.shell disable-user-extensions false
+    ok "GNOME user extensions re-enabled"
+
+    gsettings set org.gnome.desktop.session idle-delay 300
+    ok "Screen timeout restored to 5 minutes"
+
+    gsettings set org.gnome.desktop.notifications show-banners true
+    ok "Notification pop-ups restored"
+
+    systemctl --user start tracker-miner-fs-3.service localsearch-3.service 2>/dev/null
+    ok "Background file indexing resumed"
+
+    sudo tlp start >/dev/null
+    ok "TLP returned to automatic AC/Battery switching"
+
+    echo "=== Normal mode restored ==="
+    ;;
+
+  *)
+    echo "Usage: class-mode [on|off]"
+    exit 1
+    ;;
+esac
