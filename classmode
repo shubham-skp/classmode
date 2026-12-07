@@ -60,7 +60,7 @@ case "$1" in
     ;;
 
   *)
-    echo "Usage: class-mode [on|off]"
+    echo "Usage: classmode [on|off]"
     exit 1
     ;;
 esac
